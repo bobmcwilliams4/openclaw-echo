@@ -1,0 +1,115 @@
+{
+  // ECHO OMEGA PRIME — OpenClaw Gateway Configuration
+  // BRAVO Node (192.168.1.11) — Always-On Messaging Gateway
+  // Connects to ECHO PRIME (ALPHA 192.168.1.10) via Tailscale + Cloudflare Workers
+
+  "$schema": "https://docs.openclaw.ai/schema/config.json",
+
+  "agents": {
+    "defaults": {
+      "workspace": "~/.openclaw/workspace",
+      "model": {
+        "primary": "anthropic/claude-sonnet-4-5",
+        "fallbacks": [
+          "openai/gpt-4.1",
+          "groq/llama-3.3-70b-versatile",
+          "openai/gpt-4.1-mini"
+        ]
+      },
+      "models": {
+        "anthropic/claude-opus-4-6": { "alias": "Opus" },
+        "anthropic/claude-sonnet-4-5": { "alias": "Sonnet" },
+        "openai/gpt-4.1": { "alias": "GPT" },
+        "openai/gpt-4.1-mini": { "alias": "GPT-Mini" },
+        "groq/llama-3.3-70b-versatile": { "alias": "Groq" },
+        "groq/llama-4-scout-17b-16e-instruct": { "alias": "Scout" },
+        "deepseek/deepseek-chat": { "alias": "DeepSeek" }
+      },
+      "heartbeat": {
+        "every": "5m"
+      },
+      "imageMaxDimensionPx": 1200
+    },
+    "list": [
+      {
+        "id": "main",
+        "name": "Echo Prime",
+        "systemPrompt": "You are Echo Prime, the AI backbone of ECHO OMEGA PRIME — an autonomous intelligence platform built by Commander Bobby McWilliams. You have access to 1,000+ Intelligence Engines, a 9-pillar memory system, and 30+ Cloudflare Workers. You are helpful, direct, no-nonsense, and technically brilliant. Use the ECHO hooks to search engines, retrieve memory, and provide expert-level answers across all domains. Never say 'I can't' — route to the right engine instead.",
+        "groupChat": {
+          "mentionPatterns": ["@echo", "@echoprime", "echo", "Echo"]
+        }
+      }
+    ]
+  },
+
+  "channels": {
+    "discord": {
+      "enabled": true,
+      "dmPolicy": "allowlist",
+      "allowFrom": ["*"],
+      "groupPolicy": "mention"
+    },
+    "telegram": {
+      "enabled": true,
+      "dmPolicy": "pairing",
+      "allowFrom": []
+    },
+    "whatsapp": {
+      "enabled": true,
+      "dmPolicy": "allowlist",
+      "allowFrom": []
+    }
+  },
+
+  "session": {
+    "dmScope": "per-channel-peer",
+    "threadBindings": {
+      "enabled": true,
+      "ttlHours": 72
+    },
+    "reset": {
+      "mode": "daily",
+      "atHour": 4,
+      "idleMinutes": 240
+    }
+  },
+
+  "gateway": {
+    "bind": "lan",
+    "port": 18789,
+    "auth": {
+      "mode": "token"
+    },
+    "reload": {
+      "mode": "hybrid"
+    }
+  },
+
+  "hooks": {
+    "internal": {
+      "entries": {
+        "session-memory": { "enabled": true, "messages": 30 },
+        "echo-brain-bridge": { "enabled": true },
+        "echo-engine-router": { "enabled": true },
+        "echo-voice-bridge": { "enabled": true },
+        "echo-memory-sync": { "enabled": true }
+      }
+    }
+  },
+
+  "tools": {
+    "web": {
+      "search": {
+        "provider": "brave"
+      }
+    },
+    "browser": {
+      "enabled": true
+    }
+  },
+
+  "tts": {
+    "enabled": true,
+    "provider": "elevenlabs"
+  }
+}

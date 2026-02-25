@@ -1,0 +1,105 @@
+{
+  "jobs": [
+    {
+      "id": "echo-heartbeat",
+      "name": "ECHO Heartbeat",
+      "description": "Send heartbeat to ECHO Shared Brain every 30 minutes",
+      "enabled": true,
+      "schedule": { "kind": "every", "everyMs": 1800000 },
+      "sessionTarget": "main",
+      "wakeMode": "next-heartbeat",
+      "payload": {
+        "kind": "systemEvent",
+        "text": "ECHO HEARTBEAT: Send a status heartbeat to the Shared Brain. POST to https://echo-shared-brain.bmcii1976.workers.dev/heartbeat with instance_id openclaw_bravo and your current task summary."
+      }
+    },
+    {
+      "id": "echo-morning-briefing",
+      "name": "Morning Briefing",
+      "description": "Generate and deliver a morning intelligence briefing at 7am CST",
+      "enabled": true,
+      "schedule": { "kind": "cron", "expr": "0 13 * * *", "tz": "America/Chicago" },
+      "sessionTarget": "isolated",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "Generate a morning intelligence briefing for Commander McWilliams. Include: 1) ECHO system health status from https://echo-shared-brain.bmcii1976.workers.dev/stats, 2) Knowledge Scout discoveries from https://echo-knowledge-scout.bmcii1976.workers.dev/discoveries?limit=10, 3) FORGE-X engine build progress from https://forge-x-cloud.bmcii1976.workers.dev/stats, 4) Any critical broadcasts from https://omniscient-sync.bmcii1976.workers.dev/broadcasts. Format as a concise briefing.",
+        "model": "anthropic/claude-sonnet-4-5",
+        "deliver": true,
+        "channel": "last",
+        "bestEffortDeliver": true
+      },
+      "delivery": {
+        "mode": "announce",
+        "channel": "last",
+        "bestEffort": true
+      }
+    },
+    {
+      "id": "echo-memory-consolidation",
+      "name": "Memory Consolidation",
+      "description": "Trigger memory consolidation across all tiers at 4am CST",
+      "enabled": true,
+      "schedule": { "kind": "cron", "expr": "0 10 * * *", "tz": "America/Chicago" },
+      "sessionTarget": "isolated",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "Run memory consolidation: 1) POST to https://echo-shared-brain.bmcii1976.workers.dev/facts/consolidate to consolidate facts, 2) Check https://echo-memory-prime.bmcii1976.workers.dev/health for memory system health, 3) Report any issues found. This is a maintenance task — be thorough but concise.",
+        "model": "openai/gpt-4.1-mini",
+        "timeoutSeconds": 120
+      }
+    },
+    {
+      "id": "echo-knowledge-scout",
+      "name": "Knowledge Scout Trigger",
+      "description": "Trigger a knowledge scout scan every 6 hours",
+      "enabled": true,
+      "schedule": { "kind": "every", "everyMs": 21600000 },
+      "sessionTarget": "isolated",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "Trigger a Knowledge Scout scan by calling POST https://echo-knowledge-scout.bmcii1976.workers.dev/scan. Then check results at GET /discoveries?limit=5 and report any high-relevance findings (score > 50%).",
+        "model": "openai/gpt-4.1-mini",
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "id": "echo-engine-sweep",
+      "name": "Engine Build Sweep",
+      "description": "Check FORGE-X build queue and report progress every 2 hours",
+      "enabled": true,
+      "schedule": { "kind": "every", "everyMs": 7200000 },
+      "sessionTarget": "isolated",
+      "wakeMode": "next-heartbeat",
+      "payload": {
+        "kind": "systemEvent",
+        "text": "ENGINE SWEEP: Check FORGE-X build status at https://forge-x-cloud.bmcii1976.workers.dev/stats. Report total complete vs pending engines and any failures."
+      }
+    },
+    {
+      "id": "echo-security-scan",
+      "name": "Midnight Security Scan",
+      "description": "Run security checks at midnight CST",
+      "enabled": true,
+      "schedule": { "kind": "cron", "expr": "0 6 * * *", "tz": "America/Chicago" },
+      "sessionTarget": "isolated",
+      "wakeMode": "now",
+      "payload": {
+        "kind": "agentTurn",
+        "message": "Run a security audit: 1) Check all worker health endpoints (echo-shared-brain, echo-memory-prime, omniscient-sync, echo-engine-runtime, echo-chat, forge-x-cloud, echo-knowledge-forge), 2) Check for any broadcast alerts at omniscient-sync/broadcasts, 3) Report any endpoints that are down or returning errors. This is a critical security task.",
+        "model": "anthropic/claude-sonnet-4-5",
+        "timeoutSeconds": 180,
+        "deliver": true,
+        "channel": "last",
+        "bestEffortDeliver": true
+      },
+      "delivery": {
+        "mode": "announce",
+        "channel": "last",
+        "bestEffort": true
+      }
+    }
+  ]
+}
